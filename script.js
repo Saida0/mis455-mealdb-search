@@ -7,6 +7,7 @@ const searchInput = document.getElementById('search-input');
 const countInput = document.getElementById('count-input');
 const resultsEl = document.getElementById('results');
 const statusArea = document.getElementById('status-area');
+const showAllBtn = document.getElementById('show-all-btn');
 
 // Store all meals from the last search
 let allMeals = [];
@@ -69,6 +70,18 @@ async function handleSearch(event) {
   shownCount = Math.min(count, allMeals.length);
   statusArea.textContent = 'Showing ' + shownCount + ' of ' + allMeals.length + ' meals for "' + term + '"';
   renderMeals(allMeals.slice(0, shownCount));
+
+  // SHOW ALL only when there are hidden meals
+  showAllBtn.classList.toggle('d-none', shownCount >= allMeals.length);
+}
+
+// ----- SHOW ALL handler -----
+function handleShowAll() {
+  renderMeals(allMeals.slice(shownCount));
+  shownCount = allMeals.length;
+  statusArea.textContent = 'Showing all ' + allMeals.length + ' meals';
+  showAllBtn.classList.add('d-none');
 }
 
 searchForm.addEventListener('submit', handleSearch);
+showAllBtn.addEventListener('click', handleShowAll);
