@@ -39,13 +39,49 @@
         </div>
       </div>
     </nav>
+
+    <!-- Hero -->
+    <section class="hero d-flex align-items-center">
+      <div class="container text-center text-white">
+        <span class="hero-badge"><i class="bi bi-stars"></i> Powered by TheMealDB API</span>
+        <h1 class="hero-title mt-3">Find Your Next <span>Favourite Meal</span></h1>
+        <p class="hero-subtitle mx-auto">
+          Search hundreds of recipes from around the world. Pick how many results you want,
+          then explore ingredients and step by step cooking instructions.
+        </p>
+      </div>
+    </section>
   </header>
 
   <!-- ===== Main ===== -->
   <main>
     <!-- Search -->
-    <section id="search-section">
-      <!-- search box and result count input -->
+    <section id="search-section" class="search-section">
+      <div class="container">
+        <div class="search-card shadow-lg">
+          <form id="search-form" class="row g-3 align-items-end" novalidate>
+            <div class="col-lg-6">
+              <label for="search-input" class="form-label">Meal name</label>
+              <div class="input-group input-group-lg">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" id="search-input" class="form-control" placeholder="e.g. chicken, pasta, cake" autocomplete="off" required>
+              </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <label for="count-input" class="form-label">How many results?</label>
+              <div class="input-group input-group-lg">
+                <span class="input-group-text"><i class="bi bi-list-ol"></i></span>
+                <input type="number" id="count-input" class="form-control" min="1" value="6" required>
+              </div>
+            </div>
+            <div class="col-sm-6 col-lg-3 d-grid">
+              <button type="submit" id="search-btn" class="btn btn-brand btn-lg">
+                <i class="bi bi-search me-1"></i> Search
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
     </section>
 
     <!-- Results -->
