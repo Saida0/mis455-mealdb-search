@@ -100,6 +100,74 @@ h1, h2, h3, h5.brand-text, .modal-title { font-family: 'Playfair Display', serif
 }
 .tag-btn:hover { background: var(--brand); color: #fff; }
 
+/* ===== Results ===== */
+.results-section { padding: 4rem 0 5rem; min-height: 300px; }
+
+.results-info {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: .5rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border-left: 5px solid var(--brand);
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .05);
+}
+.results-info strong { color: var(--brand); }
+
+.meal-card {
+  border: none;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .06);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+.meal-card:hover { transform: translateY(-6px); box-shadow: 0 14px 30px rgba(0, 0, 0, .12); }
+
+.meal-img-wrap { position: relative; overflow: hidden; }
+.meal-img-wrap img { height: 230px; width: 100%; object-fit: cover; transition: transform .5s ease; }
+.meal-card:hover .meal-img-wrap img { transform: scale(1.08); }
+
+.meal-id {
+  position: absolute; top: 12px; left: 12px;
+  background: rgba(31, 26, 23, .8);
+  color: #fff;
+  font-size: .75rem;
+  padding: .3rem .7rem;
+  border-radius: 50px;
+}
+
+.meal-card .card-title { font-family: 'Playfair Display', serif; font-weight: 700; color: var(--dark); }
+
+.meal-badge {
+  display: inline-block;
+  font-size: .75rem;
+  padding: .3rem .7rem;
+  border-radius: 50px;
+  margin: 0 .3rem .3rem 0;
+  font-weight: 500;
+}
+.badge-cat { background: var(--brand-light); color: var(--brand); }
+.badge-area { background: #e7f5ee; color: #1f8a5b; }
+.badge-tag { background: #eef1fb; color: #4459b8; }
+
+.meal-instructions {
+  font-size: .88rem;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.details-btn { border-radius: 50px; }
+
+/* Status: loading / empty / error */
+.status-box { padding: 3rem 1rem; color: var(--muted); }
+.status-box i { font-size: 3rem; color: var(--brand); }
+.spinner-border.text-brand { color: var(--brand); width: 3rem; height: 3rem; }
+
 /* ===== Footer ===== */
 .site-footer {
   background: var(--dark);
