@@ -122,6 +122,7 @@ h1, h2, h3, h5.brand-text, .modal-title { font-family: 'Playfair Display', serif
   background: #fff;
   box-shadow: 0 6px 20px rgba(0, 0, 0, .06);
   transition: transform .3s ease, box-shadow .3s ease;
+  animation: fadeUp .5s ease both;
 }
 .meal-card:hover { transform: translateY(-6px); box-shadow: 0 14px 30px rgba(0, 0, 0, .12); }
 
@@ -179,6 +180,22 @@ h1, h2, h3, h5.brand-text, .modal-title { font-family: 'Playfair Display', serif
 .ingredient-list li i { color: var(--brand); }
 .modal-instructions { white-space: pre-line; font-size: .93rem; line-height: 1.7; }
 
+/* ===== Back to top ===== */
+.back-to-top {
+  position: fixed; right: 22px; bottom: 22px;
+  width: 46px; height: 46px;
+  border: none; border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  font-size: 1.2rem;
+  box-shadow: 0 6px 18px rgba(232, 89, 12, .4);
+  opacity: 0; visibility: hidden;
+  transition: opacity .3s ease, visibility .3s ease, transform .3s ease;
+  z-index: 1000;
+}
+.back-to-top.show { opacity: 1; visibility: visible; }
+.back-to-top:hover { transform: translateY(-3px); }
+
 /* ===== Footer ===== */
 .site-footer {
   background: var(--dark);
@@ -192,3 +209,16 @@ h1, h2, h3, h5.brand-text, .modal-title { font-family: 'Playfair Display', serif
 .footer-links a { color: #cfc8c2; text-decoration: none; font-size: .9rem; }
 .footer-links a:hover { color: var(--brand); }
 .site-footer hr { border-color: rgba(255, 255, 255, .15); }
+
+/* ===== Animation ===== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 767.98px) {
+  .hero { min-height: 60vh; padding: 110px 0 120px; }
+  .search-card { padding: 1.4rem; }
+  .meal-img-wrap img { height: 200px; }
+}

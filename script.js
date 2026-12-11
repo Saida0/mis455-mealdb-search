@@ -10,6 +10,8 @@ const resultsEl = document.getElementById('results');
 const statusArea = document.getElementById('status-area');
 const resultsInfo = document.getElementById('results-info');
 const showAllBtn = document.getElementById('show-all-btn');
+const backToTopBtn = document.getElementById('back-to-top');
+const navbar = document.querySelector('.main-nav');
 
 // Store all meals from the last search
 let allMeals = [];
@@ -50,10 +52,16 @@ function createMealCard(meal, index) {
   const col = document.createElement('div');
   col.className = 'col-sm-6 col-lg-4';
 
+  const tags = meal.strTags
+    ? meal.strTags.split(',').filter(t => t.trim()).slice(0, 3)
+        .map(t => `<span class="meal-badge badge-tag">#${escapeHTML(t.trim())}</span>`).join('')
+    : '';
+
   col.innerHTML = `
-    <div class="card meal-card h-100">
+    <div class="card meal-card h-100" style="animation-delay:${(index % 12) * 0.06}s">
       <div class="meal-img-wrap">
-        <img src="${escapeHTML(meal.strMealThumb)}" alt="${escapeHTML(meal.strMeal)}" loading="lazy">
+        <img src="${escapeHTML(meal.strMealThumb)}/medium" alt="${escapeHTML(meal.strMeal)}" loading="lazy"
+             onerror="this.onerror=null;this.src='${escapeHTML(meal.strMealThumb)}';">
         <span class="meal-id"><i class="bi bi-hash"></i>ID: ${escapeHTML(meal.idMeal)}</span>
       </div>
       <div class="card-body d-flex flex-column">
@@ -61,6 +69,7 @@ function createMealCard(meal, index) {
         <div class="mb-2">
           <span class="meal-badge badge-cat"><i class="bi bi-tag"></i> ${escapeHTML(meal.strCategory || 'N/A')}</span>
           <span class="meal-badge badge-area"><i class="bi bi-geo-alt"></i> ${escapeHTML(meal.strArea || 'N/A')}</span>
+          ${tags}
         </div>
         <h6 class="small fw-semibold text-dark mb-1"><i class="bi bi-journal-text"></i> Instructions</h6>
         <p class="meal-instructions mb-3">${escapeHTML(meal.strInstructions)}</p>
@@ -219,3 +228,20 @@ resultsEl.addEventListener('click', (e) => {
   const btn = e.target.closest('.details-btn');
   if (btn) openMealModal(btn.dataset.id);
 });
+
+document.querySelectorAll('.tag-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    searchInput.value = btn.dataset.term;
+    handleSearch();
+  });
+});
+
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  navbar.classList.toggle('scrolled', y > 50);
+  backToTopBtn.classList.toggle('show', y > 400);
+});
+
+backToTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+document.getElementById('year').textContent = new Date().getFullYear();
