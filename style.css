@@ -99,3 +99,17 @@ h1, h2, h3, h5.brand-text, .modal-title { font-family: 'Playfair Display', serif
   font-weight: 500;
 }
 .tag-btn:hover { background: var(--brand); color: #fff; }
+
+/* ===== Footer ===== */
+.site-footer {
+  background: var(--dark);
+  color: #cfc8c2;
+  padding: 3.5rem 0 1.5rem;
+}
+.site-footer h5 { color: #fff; }
+.site-footer h6 { color: #fff; font-weight: 600; margin-bottom: 1rem; }
+.footer-text { font-size: .9rem; max-width: 360px; }
+.footer-links li { margin-bottom: .4rem; }
+.footer-links a { color: #cfc8c2; text-decoration: none; font-size: .9rem; }
+.footer-links a:hover { color: var(--brand); }
+.site-footer hr { border-color: rgba(255, 255, 255, .15); }
