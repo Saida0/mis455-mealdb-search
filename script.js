@@ -8,6 +8,10 @@ const countInput = document.getElementById('count-input');
 const resultsEl = document.getElementById('results');
 const statusArea = document.getElementById('status-area');
 
+// Store all meals from the last search
+let allMeals = [];
+let shownCount = 0;
+
 // ----- Fetch meals from API -----
 async function fetchMeals(term) {
   const response = await fetch(API_URL + encodeURIComponent(term));
@@ -58,11 +62,13 @@ function renderMeals(meals) {
 async function handleSearch(event) {
   event.preventDefault();
   const term = searchInput.value.trim();
-  if (!term) return;
+  const count = parseInt(countInput.value, 10);
+  if (!term || isNaN(count) || count < 1) return;
 
-  const meals = await fetchMeals(term);
-  statusArea.textContent = meals.length + ' meals found for "' + term + '"';
-  renderMeals(meals);
+  allMeals = await fetchMeals(term);
+  shownCount = Math.min(count, allMeals.length);
+  statusArea.textContent = 'Showing ' + shownCount + ' of ' + allMeals.length + ' meals for "' + term + '"';
+  renderMeals(allMeals.slice(0, shownCount));
 }
 
 searchForm.addEventListener('submit', handleSearch);
