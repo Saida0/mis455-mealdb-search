@@ -168,6 +168,17 @@ h1, h2, h3, h5.brand-text, .modal-title { font-family: 'Playfair Display', serif
 .status-box i { font-size: 3rem; color: var(--brand); }
 .spinner-border.text-brand { color: var(--brand); width: 3rem; height: 3rem; }
 
+/* ===== Modal ===== */
+.modal-content { border-radius: var(--radius); border: none; }
+.modal-meal-img { width: 100%; max-height: 340px; object-fit: cover; border-radius: 14px; }
+.ingredient-list li {
+  padding: .4rem .6rem;
+  border-bottom: 1px dashed #eee;
+  font-size: .9rem;
+}
+.ingredient-list li i { color: var(--brand); }
+.modal-instructions { white-space: pre-line; font-size: .93rem; line-height: 1.7; }
+
 /* ===== Footer ===== */
 .site-footer {
   background: var(--dark);

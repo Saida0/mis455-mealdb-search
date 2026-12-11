@@ -33,6 +33,18 @@ function escapeHTML(text) {
   return div.innerHTML;
 }
 
+function getIngredients(meal) {
+  const list = [];
+  for (let i = 1; i <= 20; i++) {
+    const ing = meal['strIngredient' + i];
+    const measure = meal['strMeasure' + i];
+    if (ing && ing.trim()) {
+      list.push({ name: ing.trim(), measure: measure ? measure.trim() : '' });
+    }
+  }
+  return list;
+}
+
 // ----- Create one meal card -----
 function createMealCard(meal, index) {
   const col = document.createElement('div');
@@ -51,7 +63,10 @@ function createMealCard(meal, index) {
           <span class="meal-badge badge-area"><i class="bi bi-geo-alt"></i> ${escapeHTML(meal.strArea || 'N/A')}</span>
         </div>
         <h6 class="small fw-semibold text-dark mb-1"><i class="bi bi-journal-text"></i> Instructions</h6>
-        <p class="meal-instructions mb-0">${escapeHTML(meal.strInstructions)}</p>
+        <p class="meal-instructions mb-3">${escapeHTML(meal.strInstructions)}</p>
+        <button type="button" class="btn btn-brand details-btn mt-auto" data-id="${escapeHTML(meal.idMeal)}">
+          <i class="bi bi-book"></i> View Full Recipe
+        </button>
       </div>
     </div>`;
   return col;
@@ -68,7 +83,8 @@ function updateResultsInfo() {
   resultsInfo.classList.remove('d-none');
   resultsInfo.innerHTML = `
     <span>Showing <strong>${shownCount}</strong> of <strong>${allMeals.length}</strong>
-      meal${allMeals.length === 1 ? '' : 's'} for "<strong>${escapeHTML(currentTerm)}</strong>"</span>`;
+      meal${allMeals.length === 1 ? '' : 's'} for "<strong>${escapeHTML(currentTerm)}</strong>"</span>
+    <span class="small text-muted"><i class="bi bi-info-circle"></i> Tap "View Full Recipe" for ingredients</span>`;
 
   // SHOW ALL only when there are hidden meals
   showAllBtn.classList.toggle('d-none', shownCount >= allMeals.length);
@@ -161,6 +177,45 @@ function handleShowAll() {
   updateResultsInfo();
 }
 
+// ----- Details modal -----
+const mealModalEl = document.getElementById('meal-modal');
+const mealModal = new bootstrap.Modal(mealModalEl);
+
+function openMealModal(id) {
+  const meal = allMeals.find(m => m.idMeal === id);
+  if (!meal) return;
+
+  const ingredients = getIngredients(meal)
+    .map(i => `<li><i class="bi bi-check2-circle me-1"></i>${escapeHTML(i.measure)} ${escapeHTML(i.name)}</li>`)
+    .join('');
+
+  document.getElementById('meal-modal-title').textContent = meal.strMeal;
+  document.getElementById('meal-modal-body').innerHTML = `
+    <img src="${escapeHTML(meal.strMealThumb)}" alt="${escapeHTML(meal.strMeal)}" class="modal-meal-img mb-3">
+    <div class="mb-3">
+      <span class="meal-badge badge-tag"><i class="bi bi-hash"></i> ID: ${escapeHTML(meal.idMeal)}</span>
+      <span class="meal-badge badge-cat"><i class="bi bi-tag"></i> ${escapeHTML(meal.strCategory || 'N/A')}</span>
+      <span class="meal-badge badge-area"><i class="bi bi-geo-alt"></i> ${escapeHTML(meal.strArea || 'N/A')}</span>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-5">
+        <h6 class="fw-bold"><i class="bi bi-basket"></i> Ingredients</h6>
+        <ul class="list-unstyled ingredient-list">${ingredients}</ul>
+      </div>
+      <div class="col-md-7">
+        <h6 class="fw-bold"><i class="bi bi-journal-text"></i> Cooking Instructions</h6>
+        <p class="modal-instructions">${escapeHTML(meal.strInstructions)}</p>
+        ${meal.strYoutube ? `<a href="${escapeHTML(meal.strYoutube)}" target="_blank" rel="noopener" class="btn btn-danger btn-sm rounded-pill"><i class="bi bi-youtube"></i> Watch on YouTube</a>` : ''}
+      </div>
+    </div>`;
+  mealModal.show();
+}
+
 // ----- Event listeners -----
 searchForm.addEventListener('submit', handleSearch);
 showAllBtn.addEventListener('click', handleShowAll);
+
+resultsEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('.details-btn');
+  if (btn) openMealModal(btn.dataset.id);
+});
