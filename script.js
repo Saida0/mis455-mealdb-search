@@ -5,13 +5,16 @@ const API_URL = 'https://www.themealdb.com/api/json/v1/1/search.php?s=';
 const searchForm = document.getElementById('search-form');
 const searchInput = document.getElementById('search-input');
 const countInput = document.getElementById('count-input');
+const searchBtn = document.getElementById('search-btn');
 const resultsEl = document.getElementById('results');
 const statusArea = document.getElementById('status-area');
+const resultsInfo = document.getElementById('results-info');
 const showAllBtn = document.getElementById('show-all-btn');
 
 // Store all meals from the last search
 let allMeals = [];
 let shownCount = 0;
+let currentTerm = '';
 
 // ----- Fetch meals from API -----
 async function fetchMeals(term) {
@@ -31,7 +34,7 @@ function escapeHTML(text) {
 }
 
 // ----- Create one meal card -----
-function createMealCard(meal) {
+function createMealCard(meal, index) {
   const col = document.createElement('div');
   col.className = 'col-sm-6 col-lg-4';
 
@@ -54,34 +57,110 @@ function createMealCard(meal) {
   return col;
 }
 
-// ----- Render meals -----
-function renderMeals(meals) {
-  meals.forEach(meal => resultsEl.appendChild(createMealCard(meal)));
+// ----- Render a range of meals -----
+function renderMeals(meals, startIndex) {
+  const fragment = document.createDocumentFragment();
+  meals.forEach((meal, i) => fragment.appendChild(createMealCard(meal, startIndex + i)));
+  resultsEl.appendChild(fragment);
 }
 
-// ----- Search handler -----
-async function handleSearch(event) {
-  event.preventDefault();
-  const term = searchInput.value.trim();
-  const count = parseInt(countInput.value, 10);
-  if (!term || isNaN(count) || count < 1) return;
-
-  allMeals = await fetchMeals(term);
-  shownCount = Math.min(count, allMeals.length);
-  statusArea.textContent = 'Showing ' + shownCount + ' of ' + allMeals.length + ' meals for "' + term + '"';
-  renderMeals(allMeals.slice(0, shownCount));
+function updateResultsInfo() {
+  resultsInfo.classList.remove('d-none');
+  resultsInfo.innerHTML = `
+    <span>Showing <strong>${shownCount}</strong> of <strong>${allMeals.length}</strong>
+      meal${allMeals.length === 1 ? '' : 's'} for "<strong>${escapeHTML(currentTerm)}</strong>"</span>`;
 
   // SHOW ALL only when there are hidden meals
   showAllBtn.classList.toggle('d-none', shownCount >= allMeals.length);
 }
 
-// ----- SHOW ALL handler -----
-function handleShowAll() {
-  renderMeals(allMeals.slice(shownCount));
-  shownCount = allMeals.length;
-  statusArea.textContent = 'Showing all ' + allMeals.length + ' meals';
-  showAllBtn.classList.add('d-none');
+// ----- Status messages -----
+function showLoading() {
+  statusArea.innerHTML = `
+    <div class="status-box">
+      <div class="spinner-border text-brand" role="status"></div>
+      <p class="mt-3 mb-0">Searching delicious meals...</p>
+    </div>`;
 }
 
+function showMessage(icon, title, text) {
+  statusArea.innerHTML = `
+    <div class="status-box">
+      <i class="bi ${icon}"></i>
+      <h4 class="mt-3">${title}</h4>
+      <p class="mb-0">${text}</p>
+    </div>`;
+}
+
+// ----- Clear old results -----
+function clearResults() {
+  resultsEl.innerHTML = '';
+  statusArea.innerHTML = '';
+  resultsInfo.classList.add('d-none');
+  resultsInfo.innerHTML = '';
+  showAllBtn.classList.add('d-none');
+  allMeals = [];
+  shownCount = 0;
+}
+
+// ----- Search handler -----
+async function handleSearch(event) {
+  if (event) event.preventDefault();
+
+  const term = searchInput.value.trim();
+  const count = parseInt(countInput.value, 10);
+
+  // Erase previous results and go back to the top of the page
+  clearResults();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (!term) {
+    searchInput.classList.add('is-invalid');
+    showMessage('bi-pencil-square', 'Type a meal name', 'Please enter something to search, like "chicken".');
+    return;
+  }
+  searchInput.classList.remove('is-invalid');
+
+  if (isNaN(count) || count < 1) {
+    countInput.classList.add('is-invalid');
+    showMessage('bi-123', 'How many results?', 'Please enter a number of results of 1 or more.');
+    return;
+  }
+  countInput.classList.remove('is-invalid');
+
+  currentTerm = term;
+  searchBtn.disabled = true;
+  showLoading();
+
+  try {
+    const meals = await fetchMeals(term);
+    statusArea.innerHTML = '';
+
+    if (meals.length === 0) {
+      showMessage('bi-emoji-frown', 'No meals found', `We couldn't find any meal for "${escapeHTML(term)}". Try another word.`);
+      return;
+    }
+
+    allMeals = meals;
+    shownCount = Math.min(count, allMeals.length);
+    renderMeals(allMeals.slice(0, shownCount), 0);
+    updateResultsInfo();
+  } catch (error) {
+    console.error(error);
+    showMessage('bi-wifi-off', 'Something went wrong', 'Could not load meals. Please check your connection and try again.');
+  } finally {
+    searchBtn.disabled = false;
+  }
+}
+
+// ----- SHOW ALL handler -----
+function handleShowAll() {
+  const remaining = allMeals.slice(shownCount);
+  renderMeals(remaining, shownCount);
+  shownCount = allMeals.length;
+  updateResultsInfo();
+}
+
+// ----- Event listeners -----
 searchForm.addEventListener('submit', handleSearch);
 showAllBtn.addEventListener('click', handleShowAll);
